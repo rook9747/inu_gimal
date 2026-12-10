@@ -1,0 +1,696 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>시안 B: 인천대학교 전체 교과목 대시보드</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F2942',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E8EFF7',
+        'on-primary-container': '#0F2942',
+        'primary-hover': '#19324B',
+        'secondary': '#006A61',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E6F4F1',
+        'on-secondary-container': '#004D46',
+        'teal-accent': '#0D9488',
+        'surface': '#F5F7FA',
+        'on-surface': '#0B1C30',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#0B1C30',
+        'surface-subtle': '#F8FAFC',
+        'on-surface-subtle': '#334155',
+        'surface-hover': '#F1F5F9',
+        'on-surface-hover': '#0F2942',
+        'text-muted': '#475569',
+        'text-subtle': '#64748B',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'positive': '#006A61',
+        'positive-bg': '#E6F4F1',
+        'negative': '#BA1A1A',
+        'negative-bg': '#FEE2E2',
+        'chart-1': '#0F2942',
+        'chart-2': '#0D9488',
+        'chart-3': '#3B82A6',
+        'chart-4': '#5B6ABF',
+        'chart-5': '#D9822B',
+        'chart-6': '#64748B',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '6px',
+        'md': '8px',
+        'card': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'card-gap': '24px',
+        'section-gap': '24px',
+        'page-padding': '24px',
+        'sidebar-width': '280px',
+      },
+      fontFamily: {
+        'kpi': ['"Noto Sans KR"', 'sans-serif'],
+        'headline': ['"Noto Sans KR"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'mono': ['"Noto Sans KR"', 'monospace'],
+      },
+      fontSize: {
+        'kpi-value': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-num': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'hover-quick': '120ms',
+        'tooltip-enter': '150ms',
+      },
+      transitionDelay: {
+        'hover-quick': '0ms',
+        'tooltip-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'hover-quick': 'ease-out',
+        'tooltip-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    * { font-family: 'Noto Sans KR', sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .sidebar-scroll::-webkit-scrollbar { width: 5px; }
+    .sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+    .sidebar-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    .chart-bar { transition: opacity 120ms ease-out; cursor: pointer; }
+    .chart-bar:hover { opacity: 0.85; }
+    .donut-slice { transition: transform 150ms ease-out, opacity 120ms ease-out; transform-box: fill-box; transform-origin: center; cursor: pointer; }
+    .donut-slice:hover { opacity: 0.88; transform: scale(1.03); }
+    .line-dot { transition: r 120ms ease-out; cursor: pointer; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="w-full min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- 왼쪽 사이드 메뉴 (고정, 폭 280px, 스크롤 가능, 화이트 미니멀형) -->
+    <aside class="w-sidebar-width shrink-0 min-h-[1024px] bg-surface-card border-r border-outline-variant" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="sticky top-0 max-h-[1024px] overflow-y-auto sidebar-scroll flex flex-col" data-stitch-vh="max-h-[1024px]===max-h-screen">
+        <!-- 상단 로고 및 타이틀 -->
+        <div class="px-xl py-lg border-b border-outline-variant flex items-center gap-md">
+          <div class="w-9 h-9 rounded-md bg-primary flex items-center justify-center shrink-0">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="4" y="4" width="7" height="7" rx="1.5" fill="#FFFFFF"></rect>
+              <rect x="13" y="4" width="7" height="7" rx="1.5" fill="#0D9488"></rect>
+              <rect x="4" y="13" width="7" height="7" rx="1.5" fill="#0D9488"></rect>
+              <rect x="13" y="13" width="7" height="7" rx="1.5" fill="#FFFFFF"></rect>
+            </svg>
+          </div>
+          <div>
+            <div class="font-headline text-title-sm text-primary tracking-tight" data-design-text-token="title-sm">INU 교과목 대시보드</div>
+            <div class="font-body text-body-sm text-text-subtle" data-design-text-token="body-sm">전체 개설강좌 통합조회</div>
+          </div>
+        </div>
+
+        <!-- 대학 및 학과 트리 (모두 펼쳐진 상태) -->
+        <nav aria-label="대학 및 학과 목록" class="py-md px-sm flex flex-col gap-xs">
+          <button type="button" class="w-full text-left px-md py-sm rounded-md font-label text-label-md text-on-surface hover:bg-surface-hover transition-colors duration-hover-quick flex items-center justify-between">
+            <span class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-[18px] text-primary">apps</span>
+              <span>전체</span>
+            </span>
+            <span class="font-mono text-label-sm text-text-subtle tabular-nums">1,842</span>
+          </button>
+
+          <div id="sidebar-tree-b" class="flex flex-col gap-md mt-xs"></div>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- 메인 대시보드 -->
+    <main class="flex-1 min-w-0 p-page-padding flex flex-col gap-card-gap">
+
+      <!-- 0행: 브레드크럼 + 페이지 제목 + 학기 선택 드롭다운 -->
+      <header class="bg-surface-card rounded-card border border-outline-variant px-xl py-lg shadow-[0_1px_3px_rgba(15,41,66,0.04)] flex flex-wrap items-center justify-between gap-lg">
+        <div class="flex items-center gap-lg">
+          <div class="flex flex-col gap-xs">
+            <nav aria-label="현재 위치" class="flex items-center gap-xs font-body text-body-sm text-text-subtle">
+              <span>전체</span>
+              <span>/</span>
+              <span>글로벌정경대학</span>
+              <span>/</span>
+              <span class="font-headline text-primary" id="breadcrumb-current-b">무역학부</span>
+            </nav>
+            <div class="flex items-center gap-md">
+              <h1 class="font-headline text-headline-lg text-on-surface" id="page-title-b" data-design-text-token="headline-lg">무역학부 교과목 대시보드</h1>
+              <span class="px-sm py-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm tabular-nums">개설 134강좌</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-sm">
+          <span class="font-label text-label-sm text-text-subtle">기준 학기</span>
+          <select aria-label="개설 학기 선택" class="bg-surface-subtle text-on-surface border border-outline-variant rounded-md px-md py-sm font-label text-label-md focus:border-teal-accent focus:ring-1 focus:ring-teal-accent">
+            <option value="2026-2" selected>2026-2학기</option>
+            <option value="2026-1">2026-1학기</option>
+            <option value="2025-2">2025-2학기</option>
+          </select>
+        </div>
+      </header>
+
+      <!-- 1행: KPI 카드 4개 -->
+      <section aria-label="핵심 지표" class="grid grid-cols-4 gap-card-gap items-stretch">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-card rounded-card border border-outline-variant p-xl shadow-[0_1px_3px_rgba(15,41,66,0.05),0_4px_12px_rgba(15,41,66,0.03)] flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-md text-text-muted">총 강좌수</span>
+          </div>
+          <div class="mt-sm flex items-baseline gap-sm">
+            <span class="font-kpi text-kpi-value text-primary tabular-nums">134</span>
+            <span class="font-body text-body-sm text-text-subtle">개</span>
+          </div>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-card rounded-card border border-outline-variant p-xl shadow-[0_1px_3px_rgba(15,41,66,0.05),0_4px_12px_rgba(15,41,66,0.03)] flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-md text-text-muted">총 수강인원</span>
+          </div>
+          <div class="mt-sm flex items-baseline gap-sm">
+            <span class="font-kpi text-kpi-value text-primary tabular-nums">5,842</span>
+            <span class="font-body text-body-sm text-text-subtle">명</span>
+          </div>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-card rounded-card border border-outline-variant p-xl shadow-[0_1px_3px_rgba(15,41,66,0.05),0_4px_12px_rgba(15,41,66,0.03)] flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-md text-text-muted">평균 수강율</span>
+          </div>
+          <div class="mt-sm flex items-baseline gap-sm">
+            <span class="font-kpi text-kpi-value text-primary tabular-nums">91.4%</span>
+            <span class="font-body text-body-sm text-text-subtle">정원 대비</span>
+          </div>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-card rounded-card border border-outline-variant p-xl shadow-[0_1px_3px_rgba(15,41,66,0.05),0_4px_12px_rgba(15,41,66,0.03)] flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-md text-text-muted">원어강의 비율</span>
+          </div>
+          <div class="mt-sm flex items-baseline gap-sm">
+            <span class="font-kpi text-kpi-value text-teal-accent tabular-nums">34.3%</span>
+            <span class="font-body text-body-sm text-text-subtle">46개 강좌</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- 2행: 차트 2개 나란히 -->
+      <section aria-label="이수구분별 분석" class="grid grid-cols-2 gap-card-gap items-stretch">
+        <article class="bg-surface-card rounded-card border border-outline-variant p-xl shadow-[0_1px_3px_rgba(15,41,66,0.05),0_4px_12px_rgba(15,41,66,0.03)] relative">
+          <header class="flex items-center justify-between mb-md">
+            <h2 class="font-headline text-headline-md text-on-surface">이수구분별 강좌수</h2>
+            <span class="px-sm py-xs rounded-xs bg-surface-subtle font-label text-label-sm text-text-muted tabular-nums">합계 134개</span>
+          </header>
+          <div class="relative">
+            <svg id="chart-b-cat-count" viewBox="0 0 520 210" class="w-full h-[210px] overflow-visible"></svg>
+            <!-- 기본으로 띄워진 툴팁 -->
+            <div id="pinned-tooltip-b" class="pointer-events-none absolute bg-primary text-on-primary px-md py-sm rounded-md shadow-lg font-label text-label-sm tabular-nums whitespace-nowrap z-10" style="left: 112px; top: 10px;">
+              <span>전공선택 · 42개 강좌 · 31.3%</span>
+              <div class="w-2.5 h-2.5 bg-primary rotate-45 absolute -bottom-1 left-1/2 -translate-x-1/2"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="bg-surface-card rounded-card border border-outline-variant p-xl shadow-[0_1px_3px_rgba(15,41,66,0.05),0_4px_12px_rgba(15,41,66,0.03)]">
+          <header class="flex items-center justify-between mb-md">
+            <h2 class="font-headline text-headline-md text-on-surface">이수구분별 평균 수강인원</h2>
+            <span class="px-sm py-xs rounded-xs bg-surface-subtle font-label text-label-sm text-text-muted tabular-nums">전체 평균 43.6명</span>
+          </header>
+          <svg id="chart-b-cat-avg" viewBox="0 0 520 210" class="w-full h-[210px] overflow-visible"></svg>
+        </article>
+      </section>
+
+      <!-- 3행: 차트 2개 나란히 (하단 2열 그리드 범례형 도넛) -->
+      <section aria-label="수업방법 및 학점 구성" class="grid grid-cols-2 gap-card-gap items-stretch">
+        <article class="bg-surface-card rounded-card border border-outline-variant p-xl shadow-[0_1px_3px_rgba(15,41,66,0.05),0_4px_12px_rgba(15,41,66,0.03)] flex flex-col items-center">
+          <header class="w-full flex items-center justify-between mb-md">
+            <h2 class="font-headline text-headline-md text-on-surface">수업방법 유형 분포</h2>
+            <span class="font-body text-body-sm text-text-subtle">강의 형태별 비중</span>
+          </header>
+          <svg id="chart-b-method" viewBox="0 0 180 180" class="w-[165px] h-[165px] my-xs"></svg>
+          <div id="legend-b-method" class="w-full grid grid-cols-2 gap-x-lg gap-y-sm mt-md pt-md border-t border-outline-variant"></div>
+        </article>
+
+        <article class="bg-surface-card rounded-card border border-outline-variant p-xl shadow-[0_1px_3px_rgba(15,41,66,0.05),0_4px_12px_rgba(15,41,66,0.03)] flex flex-col items-center">
+          <header class="w-full flex items-center justify-between mb-md">
+            <h2 class="font-headline text-headline-md text-on-surface">학점 구성 비율</h2>
+            <span class="font-body text-body-sm text-text-subtle">이수 학점 단위별</span>
+          </header>
+          <svg id="chart-b-credit" viewBox="0 0 180 180" class="w-[165px] h-[165px] my-xs"></svg>
+          <div id="legend-b-credit" class="w-full grid grid-cols-2 gap-x-lg gap-y-sm mt-md pt-md border-t border-outline-variant"></div>
+        </article>
+      </section>
+
+      <!-- 4행: 차트 3개 한 줄로 (수업 시간별은 꺾은선+영역 차트 적용) -->
+      <section aria-label="교수·요일·시간대별 분포" class="grid grid-cols-3 gap-card-gap items-stretch">
+        <article class="bg-surface-card rounded-card border border-outline-variant p-xl shadow-[0_1px_3px_rgba(15,41,66,0.05),0_4px_12px_rgba(15,41,66,0.03)]">
+          <header class="mb-md">
+            <h2 class="font-headline text-headline-md text-on-surface">담당 교수별 강좌수 Top 8</h2>
+          </header>
+          <svg id="chart-b-prof" viewBox="0 0 320 220" class="w-full h-[220px] overflow-visible"></svg>
+        </article>
+
+        <article class="bg-surface-card rounded-card border border-outline-variant p-xl shadow-[0_1px_3px_rgba(15,41,66,0.05),0_4px_12px_rgba(15,41,66,0.03)]">
+          <header class="mb-md">
+            <h2 class="font-headline text-headline-md text-on-surface">요일별 수업 강좌 수</h2>
+          </header>
+          <svg id="chart-b-weekday" viewBox="0 0 320 220" class="w-full h-[220px] overflow-visible"></svg>
+        </article>
+
+        <article class="bg-surface-card rounded-card border border-outline-variant p-xl shadow-[0_1px_3px_rgba(15,41,66,0.05),0_4px_12px_rgba(15,41,66,0.03)]">
+          <header class="mb-md flex items-center justify-between">
+            <h2 class="font-headline text-headline-md text-on-surface">수업 시간별 강좌 수</h2>
+            <span class="font-body text-body-sm text-text-subtle">시간대별</span>
+          </header>
+          <svg id="chart-b-period-line" viewBox="0 0 320 220" class="w-full h-[220px] overflow-visible"></svg>
+        </article>
+      </section>
+
+      <!-- 5행: 대학별 강좌 분석 요약 -->
+      <section aria-label="대학별 강좌 분석 요약" class="bg-surface-card rounded-card border border-outline-variant p-xl shadow-[0_1px_3px_rgba(15,41,66,0.05),0_4px_12px_rgba(15,41,66,0.03)]">
+        <header class="flex items-center justify-between mb-md">
+          <h2 class="font-headline text-headline-md text-on-surface">대학별 강좌 분석 요약</h2>
+          <span class="font-label text-label-sm text-text-muted tabular-nums">13개 단과대학·학부</span>
+        </header>
+        <div class="w-full overflow-x-auto">
+          <table class="w-full border-collapse text-left">
+            <thead>
+              <tr class="border-b-2 border-primary/20 bg-surface-subtle">
+                <th scope="col" class="px-md py-sm font-label text-label-sm text-text-muted">대학명</th>
+                <th scope="col" class="px-md py-sm font-label text-label-sm text-text-muted text-right">학과 수</th>
+                <th scope="col" class="px-md py-sm font-label text-label-sm text-text-muted text-right">강좌수</th>
+                <th scope="col" class="px-md py-sm font-label text-label-sm text-text-muted text-right">총 수강인원</th>
+                <th scope="col" class="px-md py-sm font-label text-label-sm text-text-muted w-48">평균 수강율</th>
+                <th scope="col" class="px-md py-sm font-label text-label-sm text-text-muted w-48">원어강의 비율</th>
+              </tr>
+            </thead>
+            <tbody id="college-summary-body-b" class="divide-y divide-outline-variant"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 6행: 상세 강좌 정보 -->
+      <section aria-label="상세 강좌 정보" class="bg-surface-card rounded-card border border-outline-variant p-xl shadow-[0_1px_3px_rgba(15,41,66,0.05),0_4px_12px_rgba(15,41,66,0.03)]">
+        <header class="flex flex-wrap items-center justify-between gap-md mb-md">
+          <h2 class="font-headline text-headline-md text-on-surface">상세 강좌 정보</h2>
+          <div class="flex flex-wrap items-center gap-sm">
+            <form role="search" class="relative flex items-center w-64" onsubmit="return false;">
+              <span class="material-symbols-outlined absolute left-md text-text-subtle text-[18px] pointer-events-none">search</span>
+              <input id="course-search-b" type="search" aria-label="강좌 검색" placeholder="학수번호·교과목명·교수명 검색" class="w-full bg-surface-subtle text-on-surface border border-outline-variant rounded-md pl-9 pr-md py-1.5 font-body text-body-sm focus:bg-surface-card focus:border-teal-accent focus:ring-1 focus:ring-teal-accent">
+            </form>
+            <select id="filter-category-b" aria-label="이수구분 필터" class="bg-surface-subtle text-on-surface border border-outline-variant rounded-md px-md py-1.5 font-label text-label-sm">
+              <option value>이수구분 전체</option>
+              <option value="전공필수">전공필수</option>
+              <option value="전공선택">전공선택</option>
+              <option value="교양필수">교양필수</option>
+              <option value="교양선택">교양선택</option>
+              <option value="일반선택">일반선택</option>
+              <option value="교직">교직</option>
+            </select>
+            <select id="filter-method-b" aria-label="수업방법 필터" class="bg-surface-subtle text-on-surface border border-outline-variant rounded-md px-md py-1.5 font-label text-label-sm">
+              <option value>수업방법 전체</option>
+              <option value="대면">대면</option>
+              <option value="비대면">비대면</option>
+              <option value="혼합">혼합</option>
+              <option value="플립러닝">플립러닝</option>
+            </select>
+            <select id="filter-day-b" aria-label="요일 필터" class="bg-surface-subtle text-on-surface border border-outline-variant rounded-md px-md py-1.5 font-label text-label-sm">
+              <option value>요일 전체</option>
+              <option value="월">월</option>
+              <option value="화">화</option>
+              <option value="수">수</option>
+              <option value="목">목</option>
+              <option value="금">금</option>
+              <option value="토">토</option>
+            </select>
+          </div>
+        </header>
+
+        <div class="w-full overflow-x-auto">
+          <table class="w-full border-collapse text-left">
+            <thead>
+              <tr class="border-b-2 border-primary/20 bg-surface-subtle">
+                <th scope="col" class="px-md py-sm font-label text-label-sm text-text-muted">학수번호</th>
+                <th scope="col" class="px-md py-sm font-label text-label-sm text-text-muted">교과목명</th>
+                <th scope="col" class="px-md py-sm font-label text-label-sm text-text-muted">이수구분</th>
+                <th scope="col" class="px-md py-sm font-label text-label-sm text-text-muted text-center">학점</th>
+                <th scope="col" class="px-md py-sm font-label text-label-sm text-text-muted">담당교수</th>
+                <th scope="col" class="px-md py-sm font-label text-label-sm text-text-muted">요일/시간</th>
+                <th scope="col" class="px-md py-sm font-label text-label-sm text-text-muted">수업방법</th>
+                <th scope="col" class="px-md py-sm font-label text-label-sm text-text-muted text-right">수강인원/정원</th>
+                <th scope="col" class="px-md py-sm font-label text-label-sm text-text-muted text-center">원어여부</th>
+              </tr>
+            </thead>
+            <tbody id="course-detail-body-b" class="divide-y divide-outline-variant"></tbody>
+          </table>
+        </div>
+
+        <footer class="mt-md pt-md border-t border-outline-variant flex items-center justify-between">
+          <span id="pagination-info-b" class="font-body text-body-sm text-text-subtle tabular-nums">총 134개 강좌 중 1–8 표시</span>
+          <div class="flex items-center gap-xs">
+            <button type="button" class="px-sm py-xs rounded-sm bg-surface-subtle font-label text-label-sm text-text-muted hover:bg-surface-hover">이전</button>
+            <button type="button" class="px-sm py-xs rounded-sm bg-primary font-label text-label-sm text-on-primary tabular-nums">1</button>
+            <button type="button" class="px-sm py-xs rounded-sm bg-surface-subtle font-label text-label-sm text-text-muted hover:bg-surface-hover tabular-nums">2</button>
+            <button type="button" class="px-sm py-xs rounded-sm bg-surface-subtle font-label text-label-sm text-text-muted hover:bg-surface-hover tabular-nums">3</button>
+            <span class="px-xs text-text-subtle">...</span>
+            <button type="button" class="px-sm py-xs rounded-sm bg-surface-subtle font-label text-label-sm text-text-muted hover:bg-surface-hover tabular-nums">17</button>
+            <button type="button" class="px-sm py-xs rounded-sm bg-surface-subtle font-label text-label-sm text-text-muted hover:bg-surface-hover">다음</button>
+          </div>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <div id="global-tooltip-b" class="hidden pointer-events-none fixed bg-primary text-on-primary px-md py-sm rounded-md shadow-lg font-label text-label-sm tabular-nums z-50 whitespace-nowrap"></div>
+
+  <script>
+    const COLLEGES_B = [
+      { name: "인문대학", depts: ["국어국문학과", "영어영문학과", "독어독문학과", "불어불문학과", "일어일문학과", "중어중국학과"] },
+      { name: "자연과학대학", depts: ["수학과", "물리학과", "화학과", "패션산업학과", "해양학과"] },
+      { name: "사회과학대학", depts: ["사회복지학과", "미디어커뮤니케이션학과", "문헌정보학과", "창의인재개발학과"] },
+      { name: "글로벌정경대학", depts: ["행정학과", "정치외교학과", "경제학과", "무역학부", "소비자학과"] },
+      { name: "공과대학", depts: ["기계공학과", "전기공학과", "전자공학부", "산업경영공학과", "신소재공학과", "안전공학과"] },
+      { name: "정보기술대학", depts: ["컴퓨터공학부", "정보통신공학과", "임베디드시스템공학과"] },
+      { name: "경영대학", depts: ["경영학부", "세무회계학과", "데이터과학과"] },
+      { name: "예술체육대학", depts: ["조형예술학부", "디자인학부", "공연예술학과", "스포츠과학부"] },
+      { name: "사범대학", depts: ["국어교육과", "영어교육과", "수학교육과", "체육교육과", "유아교육과"] },
+      { name: "도시과학대학", depts: ["도시행정학과", "도시공학과", "건설환경공학부", "환경공학부"] },
+      { name: "생명과학기술대학", depts: ["생명과학부", "생명공학부", "바이오-로봇시스템공학과"] },
+      { name: "동북아국제통상물류학부", depts: ["동북아국제통상전공", "스마트물류공학전공", "IBE전공"] },
+      { name: "법학부", depts: ["법학전공", "공공인재전공", "국제법무전공"] }
+    ];
+    const COLORS_B = ["#0F2942", "#0D9488", "#3B82A6", "#5B6ABF", "#D9822B", "#64748B"];
+
+    const treeB = document.getElementById("sidebar-tree-b");
+    COLLEGES_B.forEach(col => {
+      const group = document.createElement("div");
+      group.className = "flex flex-col";
+      const header = document.createElement("div");
+      header.className = "px-md py-xs font-headline text-label-sm text-text-muted flex items-center gap-xs";
+      header.innerHTML = `<span class="material-symbols-outlined text-[15px] text-text-subtle">folder_open</span><span>${col.name}</span>`;
+      group.appendChild(header);
+
+      const list = document.createElement("div");
+      list.className = "flex flex-col gap-0.5 mt-0.5";
+      col.depts.forEach(dept => {
+        const isSelected = col.name === "글로벌정경대학" && dept === "무역학부";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = isSelected
+          ? "w-full text-left pl-7 pr-md py-1.5 rounded-r-md bg-primary-container text-primary border-l-4 border-primary font-headline text-label-md transition-colors duration-hover-quick"
+          : "w-full text-left pl-8 pr-md py-1.5 rounded-md text-text-muted hover:text-primary hover:bg-surface-hover font-body text-body-sm transition-colors duration-hover-quick";
+        btn.textContent = dept;
+        btn.addEventListener("click", () => {
+          document.getElementById("breadcrumb-current-b").textContent = dept;
+          document.getElementById("page-title-b").textContent = `${dept} 교과목 대시보드`;
+        });
+        list.appendChild(btn);
+      });
+      group.appendChild(list);
+      treeB.appendChild(group);
+    });
+
+    const tooltipB = document.getElementById("global-tooltip-b");
+    function showTipB(e, text) {
+      tooltipB.textContent = text;
+      tooltipB.classList.remove("hidden");
+      tooltipB.style.left = `${e.clientX + 12}px`;
+      tooltipB.style.top = `${e.clientY - 36}px`;
+    }
+    function hideTipB() { tooltipB.classList.add("hidden"); }
+
+    function renderBarsB(svgId, data, unit, showPinned = false) {
+      const svg = document.getElementById(svgId);
+      const maxVal = Math.max(...data.map(d => d.value)) * 1.18;
+      const total = data.reduce((s, d) => s + d.value, 0);
+      const padL = 36, padB = 30, padT = 16, w = 520 - padL - 12, h = 210 - padB - padT;
+      let html = "";
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (h / 4) * i;
+        const val = Math.round(maxVal - (maxVal / 4) * i);
+        html += `<line x1="${padL}" y1="${y}" x2="508" y2="${y}" stroke="#E2E8F0" stroke-dasharray="3 3" />`;
+        html += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#64748B" font-size="11" class="tabular-nums">${val}</text>`;
+      }
+      const step = w / data.length, barW = Math.min(36, step * 0.5);
+      data.forEach((d, idx) => {
+        const bh = (d.value / maxVal) * h;
+        const x = padL + step * idx + (step - barW) / 2;
+        const y = padT + h - bh;
+        const pct = ((d.value / total) * 100).toFixed(1);
+        html += `<rect class="chart-bar" data-tip="${d.label} · ${d.value}${unit} · ${pct}%" x="${x}" y="${y}" width="${barW}" height="${bh}" rx="4" fill="${COLORS_B[idx % COLORS_B.length]}" />`;
+        html += `<text x="${x + barW / 2}" y="${y - 6}" text-anchor="middle" fill="#0B1C30" font-size="11" font-weight="500" class="tabular-nums">${d.value}</text>`;
+        html += `<text x="${x + barW / 2}" y="${padT + h + 18}" text-anchor="middle" fill="#475569" font-size="12" font-weight="500">${d.label}</text>`;
+      });
+      svg.innerHTML = html;
+      svg.querySelectorAll(".chart-bar").forEach(b => {
+        b.addEventListener("mousemove", e => {
+          if (showPinned) document.getElementById("pinned-tooltip-b").style.opacity = "0.25";
+          showTipB(e, b.dataset.tip);
+        });
+        b.addEventListener("mouseleave", () => {
+          if (showPinned) document.getElementById("pinned-tooltip-b").style.opacity = "1";
+          hideTipB();
+        });
+      });
+    }
+
+    renderBarsB("chart-b-cat-count", [
+      { label: "전공필수", value: 28 }, { label: "전공선택", value: 42 },
+      { label: "교양필수", value: 18 }, { label: "교양선택", value: 26 },
+      { label: "일반선택", value: 14 }, { label: "교직", value: 6 }
+    ], "개 강좌", true);
+
+    renderBarsB("chart-b-cat-avg", [
+      { label: "전공필수", value: 52 }, { label: "전공선택", value: 44 },
+      { label: "교양필수", value: 48 }, { label: "교양선택", value: 61 },
+      { label: "일반선택", value: 35 }, { label: "교직", value: 24 }
+    ], "명");
+
+    function renderDonutB(svgId, legendId, data, centerTotal, centerLabel) {
+      const svg = document.getElementById(svgId);
+      const legend = document.getElementById(legendId);
+      const total = data.reduce((s, d) => s + d.value, 0);
+      const cx = 90, cy = 90, r = 64, strokeW = 24;
+      let startAngle = -Math.PI / 2;
+      let svgHtml = "", legHtml = "";
+      data.forEach((d, idx) => {
+        const pct = d.value / total;
+        const angle = pct * Math.PI * 2;
+        const endAngle = startAngle + angle;
+        const x1 = cx + r * Math.cos(startAngle);
+        const y1 = cy + r * Math.sin(startAngle);
+        const x2 = cx + r * Math.cos(endAngle);
+        const y2 = cy + r * Math.sin(endAngle);
+        const largeArc = angle > Math.PI ? 1 : 0;
+        const color = COLORS_B[idx % COLORS_B.length];
+        svgHtml += `<path class="donut-slice" data-tip="${d.label} · ${d.value}개 · ${(pct * 100).toFixed(1)}%" d="M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}" fill="none" stroke="${color}" stroke-width="${strokeW}" />`;
+        startAngle = endAngle;
+        legHtml += `
+          <div class="flex items-center justify-between text-body-sm">
+            <span class="flex items-center gap-xs font-label text-on-surface"><span class="w-2.5 h-2.5 rounded-full" style="background:${color}"></span>${d.label}</span>
+            <span class="font-mono text-text-muted tabular-nums">${d.value} (${(pct * 100).toFixed(1)}%)</span>
+          </div>`;
+      });
+      svgHtml += `<text x="${cx}" y="${cy - 3}" text-anchor="middle" fill="#0B1C30" font-size="20" font-weight="700" class="tabular-nums">${centerTotal}</text>`;
+      svgHtml += `<text x="${cx}" y="${cy + 15}" text-anchor="middle" fill="#64748B" font-size="11">${centerLabel}</text>`;
+      svg.innerHTML = svgHtml;
+      legend.innerHTML = legHtml;
+      svg.querySelectorAll(".donut-slice").forEach(s => {
+        s.addEventListener("mousemove", e => showTipB(e, s.dataset.tip));
+        s.addEventListener("mouseleave", hideTipB);
+      });
+    }
+
+    renderDonutB("chart-b-method", "legend-b-method", [
+      { label: "대면", value: 84 }, { label: "비대면", value: 22 }, { label: "혼합", value: 18 }, { label: "플립러닝", value: 10 }
+    ], "134", "총 강좌");
+
+    renderDonutB("chart-b-credit", "legend-b-credit", [
+      { label: "1학점", value: 8 }, { label: "2학점", value: 24 }, { label: "3학점", value: 94 }, { label: "4학점 이상", value: 8 }
+    ], "100%", "학점 비중");
+
+    // 교수 Top 8
+    (function () {
+      const data = [
+        { name: "김도현", value: 6 }, { name: "이수진", value: 5 }, { name: "박성민", value: 5 }, { name: "정우성", value: 4 },
+        { name: "최지영", value: 4 }, { name: "강민호", value: 3 }, { name: "윤서연", value: 3 }, { name: "한재혁", value: 3 }
+      ];
+      const svg = document.getElementById("chart-b-prof");
+      let html = "";
+      data.forEach((d, idx) => {
+        const y = idx * 26 + 6, w = (d.value / 7) * 224;
+        html += `<text x="48" y="${y + 13}" text-anchor="end" fill="#334155" font-size="12" font-weight="500">${d.name}</text>`;
+        html += `<rect class="chart-bar" data-tip="${d.name} 교수 · ${d.value}개 강좌" x="56" y="${y + 2}" width="${w}" height="14" rx="3" fill="${idx < 2 ? "#0D9488" : "#0F2942"}" />`;
+        html += `<text x="${56 + w + 6}" y="${y + 13}" fill="#0B1C30" font-size="11" font-weight="500" class="tabular-nums">${d.value}</text>`;
+      });
+      svg.innerHTML = html;
+      svg.querySelectorAll(".chart-bar").forEach(b => {
+        b.addEventListener("mousemove", e => showTipB(e, b.dataset.tip));
+        b.addEventListener("mouseleave", hideTipB);
+      });
+    })();
+
+    // 요일별
+    (function () {
+      const data = [
+        { label: "월", value: 28 }, { label: "화", value: 34 }, { label: "수", value: 31 },
+        { label: "목", value: 26 }, { label: "금", value: 12 }, { label: "토", value: 3 }
+      ];
+      const svg = document.getElementById("chart-b-weekday");
+      const maxV = 40, h = 165, padL = 28, padT = 16, step = (320 - padL - 8) / 6;
+      let html = "";
+      [0, 10, 20, 30, 40].forEach(v => {
+        const y = padT + h - (v / maxV) * h;
+        html += `<line x1="${padL}" y1="${y}" x2="312" y2="${y}" stroke="#E2E8F0" stroke-dasharray="3 3" />`;
+        html += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" fill="#64748B" font-size="10" class="tabular-nums">${v}</text>`;
+      });
+      data.forEach((d, idx) => {
+        const bh = (d.value / maxV) * h, x = padL + idx * step + (step - 22) / 2, y = padT + h - bh;
+        html += `<rect class="chart-bar" data-tip="${d.label}요일 · ${d.value}개 강좌" x="${x}" y="${y}" width="22" height="${bh}" rx="3" fill="${d.value === 34 ? "#0D9488" : "#3B82A6"}" />`;
+        html += `<text x="${x + 11}" y="${y - 5}" text-anchor="middle" fill="#0B1C30" font-size="11" font-weight="500" class="tabular-nums">${d.value}</text>`;
+        html += `<text x="${x + 11}" y="${padT + h + 18}" text-anchor="middle" fill="#475569" font-size="12" font-weight="500">${d.label}</text>`;
+      });
+      svg.innerHTML = html;
+      svg.querySelectorAll(".chart-bar").forEach(b => {
+        b.addEventListener("mousemove", e => showTipB(e, b.dataset.tip));
+        b.addEventListener("mouseleave", hideTipB);
+      });
+    })();
+
+    // 시간별 (오전/낮/오후/야간 막대 그래프)
+    (function () {
+      const data = [
+        { label: "오전", sub: "(09~12시)", value: 52 },
+        { label: "낮", sub: "(12~15시)", value: 44 },
+        { label: "오후", sub: "(15~18시)", value: 29 },
+        { label: "야간", sub: "(18시~)", value: 9 }
+      ];
+      const total = data.reduce((s, d) => s + d.value, 0);
+      const svg = document.getElementById("chart-b-period-line");
+      const maxV = 60, h = 155, padL = 28, padT = 16, step = (320 - padL - 8) / 4;
+      let html = "";
+      [0, 20, 40, 60].forEach(v => {
+        const y = padT + h - (v / maxV) * h;
+        html += `<line x1="${padL}" y1="${y}" x2="312" y2="${y}" stroke="#E2E8F0" stroke-dasharray="3 3" />`;
+        html += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" fill="#64748B" font-size="10" class="tabular-nums">${v}</text>`;
+      });
+      data.forEach((d, idx) => {
+        const bh = (d.value / maxV) * h;
+        const barW = 32;
+        const x = padL + idx * step + (step - barW) / 2;
+        const y = padT + h - bh;
+        const pct = ((d.value / total) * 100).toFixed(1);
+        const fill = idx === 0 ? "#0D9488" : "#0F2942";
+        html += `<rect class="chart-bar" data-tip="${d.label} ${d.sub} · ${d.value}개 강좌 · ${pct}%" x="${x}" y="${y}" width="${barW}" height="${bh}" rx="4" fill="${fill}" />`;
+        html += `<text x="${x + barW / 2}" y="${y - 5}" text-anchor="middle" fill="#0B1C30" font-size="11" font-weight="500" class="tabular-nums">${d.value}</text>`;
+        html += `<text x="${x + barW / 2}" y="${padT + h + 16}" text-anchor="middle" fill="#334155" font-size="12" font-weight="500">${d.label}</text>`;
+        html += `<text x="${x + barW / 2}" y="${padT + h + 30}" text-anchor="middle" fill="#64748B" font-size="10" class="tabular-nums">${d.sub}</text>`;
+      });
+      svg.innerHTML = html;
+      svg.querySelectorAll(".chart-bar").forEach(b => {
+        b.addEventListener("mousemove", e => showTipB(e, b.dataset.tip));
+        b.addEventListener("mouseleave", hideTipB);
+      });
+    })();
+
+    // 5행 표
+    const SUMMARY_B = [
+      { name: "인문대학", depts: 6, courses: 214, students: 7820, rate: 88.2, eng: 22.4 },
+      { name: "자연과학대학", depts: 5, courses: 168, students: 6140, rate: 86.5, eng: 18.5 },
+      { name: "사회과학대학", depts: 4, courses: 142, students: 5930, rate: 90.1, eng: 16.9 },
+      { name: "글로벌정경대학", depts: 5, courses: 198, students: 8450, rate: 91.4, eng: 34.3, highlight: true },
+      { name: "공과대학", depts: 6, courses: 286, students: 10940, rate: 89.7, eng: 26.2 },
+      { name: "정보기술대학", depts: 3, courses: 156, students: 6420, rate: 93.8, eng: 31.4 },
+      { name: "경영대학", depts: 3, courses: 148, students: 6810, rate: 92.6, eng: 38.5 },
+      { name: "예술체육대학", depts: 4, courses: 132, students: 3890, rate: 84.9, eng: 8.3 },
+      { name: "사범대학", depts: 5, courses: 124, students: 4120, rate: 87.4, eng: 14.5 },
+      { name: "도시과학대학", depts: 4, courses: 112, students: 4380, rate: 88.9, eng: 19.6 },
+      { name: "생명과학기술대학", depts: 3, courses: 84, students: 3240, rate: 90.4, eng: 28.6 },
+      { name: "동북아국제통상물류학부", depts: 3, courses: 44, students: 1680, rate: 94.2, eng: 72.7 },
+      { name: "법학부", depts: 3, courses: 36, students: 1520, rate: 89.0, eng: 11.1 }
+    ];
+    document.getElementById("college-summary-body-b").innerHTML = SUMMARY_B.map(c => `
+      <tr class="${c.highlight ? "bg-primary-container/40" : ""} hover:bg-surface-hover transition-colors duration-hover-quick">
+        <td class="px-md py-2 font-label text-body-md text-on-surface">${c.name}</td>
+        <td class="px-md py-2 font-mono text-body-sm text-text-muted text-right tabular-nums">${c.depts}</td>
+        <td class="px-md py-2 font-mono text-body-sm text-on-surface text-right tabular-nums">${c.courses.toLocaleString()}</td>
+        <td class="px-md py-2 font-mono text-body-sm text-on-surface text-right tabular-nums">${c.students.toLocaleString()}</td>
+        <td class="px-md py-2"><div class="flex items-center gap-sm"><div class="flex-1 h-1.5 bg-outline-variant rounded-full overflow-hidden"><div class="h-full bg-primary rounded-full" style="width:${c.rate}%"></div></div><span class="font-mono text-body-sm w-12 text-right tabular-nums">${c.rate.toFixed(1)}%</span></div></td>
+        <td class="px-md py-2"><div class="flex items-center gap-sm"><div class="flex-1 h-1.5 bg-outline-variant rounded-full overflow-hidden"><div class="h-full bg-teal-accent rounded-full" style="width:${c.eng}%"></div></div><span class="font-mono text-body-sm w-12 text-right tabular-nums">${c.eng.toFixed(1)}%</span></div></td>
+      </tr>
+    `).join("");
+
+    // 6행 표
+    const COURSES_B = [
+      { code: "TRD1002-01", name: "국제무역원론", cat: "전공필수", credit: 3, prof: "김도현", time: "월 2,3 / 수 2", method: "대면", enrolled: 58, cap: 60, lang: "한국어" },
+      { code: "TRD2014-01", name: "국제통상법규", cat: "전공필수", credit: 3, prof: "이수진", time: "화 3,4 / 목 3", method: "대면", enrolled: 47, cap: 50, lang: "영어" },
+      { code: "TRD2031-02", name: "무역결제론", cat: "전공선택", credit: 3, prof: "박성민", time: "화 5,6", method: "혼합", enrolled: 44, cap: 45, lang: "한국어" },
+      { code: "TRD3011-01", name: "글로벌공급망관리", cat: "전공선택", credit: 3, prof: "정우성", time: "수 4,5,6", method: "플립러닝", enrolled: 41, cap: 45, lang: "영어" },
+      { code: "TRD3025-01", name: "관세법및통관실무", cat: "전공선택", credit: 3, prof: "최지영", time: "목 1,2,3", method: "대면", enrolled: 52, cap: 55, lang: "한국어" },
+      { code: "TRD3042-01", name: "해상보험론", cat: "전공선택", credit: 3, prof: "강민호", time: "금 2,3,4", method: "비대면", enrolled: 63, cap: 70, lang: "한국어" },
+      { code: "TRD4008-01", name: "국제마케팅전략", cat: "전공필수", credit: 3, prof: "윤서연", time: "월 5,6 / 수 5", method: "대면", enrolled: 39, cap: 40, lang: "영어" },
+      { code: "GEN1104-03", name: "글로벌경제의이해", cat: "교양선택", credit: 2, prof: "한재혁", time: "목 6,7", method: "비대면", enrolled: 78, cap: 80, lang: "한국어" }
+    ];
+    function renderCoursesB() {
+      const q = document.getElementById("course-search-b").value.trim().toLowerCase();
+      const fCat = document.getElementById("filter-category-b").value;
+      const fMethod = document.getElementById("filter-method-b").value;
+      const fDay = document.getElementById("filter-day-b").value;
+      const filtered = COURSES_B.filter(c => (!q || c.code.toLowerCase().includes(q) || c.name.toLowerCase().includes(q) || c.prof.toLowerCase().includes(q)) && (!fCat || c.cat === fCat) && (!fMethod || c.method === fMethod) && (!fDay || c.time.includes(fDay)));
+      document.getElementById("course-detail-body-b").innerHTML = filtered.map(c => `
+        <tr class="hover:bg-surface-hover transition-colors duration-hover-quick">
+          <td class="px-md py-2 font-mono text-body-sm text-text-muted tabular-nums">${c.code}</td>
+          <td class="px-md py-2 font-label text-body-md text-on-surface">${c.name}</td>
+          <td class="px-md py-2"><span class="inline-flex px-sm py-0.5 rounded-xs bg-primary-container text-on-primary-container font-label text-label-sm">${c.cat}</span></td>
+          <td class="px-md py-2 font-mono text-body-sm text-center tabular-nums">${c.credit}</td>
+          <td class="px-md py-2 font-body text-body-sm">${c.prof}</td>
+          <td class="px-md py-2 font-mono text-body-sm text-text-muted tabular-nums">${c.time}</td>
+          <td class="px-md py-2 font-body text-body-sm">${c.method}</td>
+          <td class="px-md py-2 font-mono text-body-sm text-right tabular-nums">${c.enrolled} / ${c.cap}</td>
+          <td class="px-md py-2 text-center">${c.lang !== "한국어" ? `<span class="inline-flex px-sm py-0.5 rounded-xs bg-secondary-container text-on-secondary-container font-label text-label-sm">${c.lang}</span>` : `<span class="text-body-sm text-text-subtle">한국어</span>`}</td>
+        </tr>
+      `).join("");
+      document.getElementById("pagination-info-b").textContent = `총 134개 강좌 중 1–${filtered.length} 표시`;
+    }
+    ["course-search-b", "filter-category-b", "filter-method-b", "filter-day-b"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderCoursesB);
+      document.getElementById(id).addEventListener("change", renderCoursesB);
+    });
+    renderCoursesB();
+  </script>
+
+
+</body></html>
